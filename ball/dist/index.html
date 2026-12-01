@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>whale-pet standalone</title>
+<style>
+  /* 背景全透明 —— 让桌面窗口透出后面的桌面。
+     前提：pywebview 的 transparent=True + WebView2 的透明支持。
+     之前用 qtwebview2 时这里全透明会**点击穿透**（窗口收不到鼠标），
+     但 pywebview 不会 —— black hole 桌宠已验证：透明 + 可拖。 */
+  html, body { margin: 0; padding: 0; height: 100%;
+               background: transparent; overflow: hidden; }
+  #whale-root { position: fixed; inset: 0; background: transparent; }
+
+  /* 组件窗口（&pane=menu/chat/memory/name/size）：一扇窗只装一个组件，
+     页面不留滚动条、不留边距 —— 窗多大，组件就多大。 */
+  html[data-whale-pane] body { overflow: hidden; }
+  html[data-whale-pane] #whale-root { background: transparent; }
+</style>
+<script>
+  /* 按 URL 参数给 html 打标：组件窗口要贴着内容量尺寸。 */
+  (function () {
+    var p = new URLSearchParams(location.search);
+    var pane = p.get('pane');
+    if (pane) document.documentElement.setAttribute('data-whale-pane', pane);
+    if (p.get('mode') === 'main') document.documentElement.setAttribute('data-whale-mode', 'main');
+  })();
+</script>
+</head>
+<body>
+<div id="whale-root"></div>
+<script src="./app.js"></script>
+</body>
+</html>

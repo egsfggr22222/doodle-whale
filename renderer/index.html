@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>whale transparent test</title>
+<style>
+  /* 整页必须全透明：任何不透明背景都会让白底出现 */
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    /* 关键：透明，不是白色 */
+    background: transparent;
+  }
+  /* canvas 自身也要透明，WebGL 用 alpha:true + clearColor(0,0,0,0) */
+  #c {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    /* 拖拽时不要浏览器默认行为 */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-app-region: no-drag;
+  }
+
+  /* 特效层：铺满窗口、不接鼠标事件，只用来放爱心气泡 */
+  #fx {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* ── 爱心 ────────────────────────────────────────────────────────────
+     照搬插件 .heart / .heartLeft / .heartRight / @keyframes heart-rise。
+     top/left 是原版按 320x240 宠物盒量的，这里用 vw/vh 等比换算，
+     这样窗口尺寸变了爱心也还在脸上。 */
+  .heart {
+    --heart-x: 0px;
+    position: absolute;
+    top: 31.7%;
+    left: 33.4%;
+    z-index: 3;
+    color: #ff5277;
+    font: 700 19px/1 system-ui, sans-serif;
+    text-shadow: 0 2px 5px rgb(172 31 73 / 16%);
+    pointer-events: none;
+    animation: heart-rise 920ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  }
+
+  .heartLeft { --heart-x: -27px; }
+
+  .heartRight {
+    --heart-x: 25px;
+    font-size: 15px;
+    animation-delay: 110ms;
+  }
+
+  @keyframes heart-rise {
+    0% {
+      opacity: 0;
+      transform: translate(0, 8px) scale(0.4);
+    }
+    18% {
+      opacity: 1;
+      transform: translate(calc(var(--heart-x) * 0.18), -3px) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--heart-x), -64px) scale(0.72);
+    }
+  }
+
+  /* ── 气泡 ──────────────────────────────────────────────────────────── */
+  .bubble {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 92%);
+    box-shadow: 0 1px 3px rgb(40 70 160 / 22%);
+    pointer-events: none;
+    animation: bubble-rise 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  }
+
+  @keyframes bubble-rise {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.5);
+    }
+    15% { opacity: 1; }
+    100% {
+      opacity: 0;
+      transform: translate(var(--bubble-drift, 0px), -46px) scale(var(--bubble-scale, 1));
+    }
+  }
+
+  /* ── 汗滴 ──────────────────────────────────────────────────────────── */
+  .sweat {
+    position: absolute;
+    top: 26%;
+    left: 56%;
+    font-size: 14px;
+    pointer-events: none;
+    animation: sweat-drop 1000ms ease-out forwards;
+  }
+
+  @keyframes sweat-drop {
+    0% {
+      opacity: 0;
+      transform: translate(0, -6px) scale(0.6) rotate(-6deg);
+    }
+    20% {
+      opacity: 1;
+      transform: translate(-3px, 0) scale(1.15) rotate(4deg);
+    }
+    55% { transform: translate(4px, 7px) scale(1) rotate(-4deg); }
+    100% {
+      opacity: 0;
+      transform: translate(-3px, 18px) scale(0.95) rotate(3deg);
+    }
+  }
+
+  /* ── 头顶星星（拍拍） ──────────────────────────────────────────────── */
+  .dizzyOrbit {
+    position: absolute;
+    top: 16%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .dizzyOrbit .star {
+    position: absolute;
+    font-size: 15px;
+    color: #ffc84a;
+    text-shadow: 0 1px 3px rgb(180 120 0 / 30%);
+    animation: dizzy-star-orbit 1500ms linear infinite;
+  }
+
+  .dizzyOrbit .two { animation-delay: -500ms; }
+  .dizzyOrbit .three { animation-delay: -1000ms; }
+
+  @keyframes dizzy-star-orbit {
+    0% {
+      z-index: 1;
+      opacity: 0.72;
+      transform: translate3d(44px, 0, 0) scale(0.9);
+    }
+    24% { z-index: -1; }
+    25% {
+      z-index: -1;
+      opacity: 0.38;
+      transform: translate3d(0, -17px, 0) scale(0.56);
+    }
+    50% {
+      z-index: 1;
+      opacity: 0.72;
+      transform: translate3d(-44px, 0, 0) scale(0.9);
+    }
+    74% { z-index: 3; }
+    75% {
+      z-index: 3;
+      opacity: 1;
+      transform: translate3d(0, 17px, 0) scale(1.24);
+    }
+    100% {
+      z-index: 1;
+      opacity: 0.72;
+      transform: translate3d(44px, 0, 0) scale(0.9);
+    }
+  }
+
+  /* ⚠ 这里**故意不写** @media (prefers-reduced-motion: reduce) 的缩短规则。
+     原版插件有那条规则（动画压成 1ms、只播一次），照搬过来会导致特效
+     在第一帧就结束 —— 这些动画从 opacity:0 起步、靠 forwards 停在末帧
+     （也是 0），压成 1ms 等于「播完了，还是透明的」，用户什么都看不到。
+     这台机器上 prefers-reduced-motion 是 true（系统关了动画效果），
+     实测五种特效全部 op=0。
+
+     桌宠的漂浮爱心/气泡是它的核心表现，不是装饰性转场，压掉等于功能没了。
+     所以这里不跟随系统开关，保持完整动画 —— 和原版在用户机器上的实际
+     表现一致（原版在 DSH 里是能看到的）。 */
+</style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="fx"></div>
+  <!--
+    裸模块名 'three' 在 file:// 下不会被解析，必须用 importmap 指到真实文件。
+    指向插件自带的运行时（runtime/three），不依赖外部安装 —— 装成插件后
+    node_modules 不一定在。
+  -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../runtime/three/build/three.module.js"
+    }
+  }
+  </script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

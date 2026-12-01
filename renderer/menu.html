@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>whale-pet-menu</title>
+<style>
+  /* 菜单窗：整页透明，只有卡片本身有底色。
+     ⚠ 窗口尺寸固定（PANE_SPECS 的 203x300），卡片铺满整窗，
+     否则用户点到的透明区域会穿透到桌面。 */
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  .menu {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 6px;
+    border-radius: 10px;
+    border: 1px solid rgb(77 107 254 / 22%);
+    background: rgb(255 255 255 / 97%);
+    box-shadow: 0 8px 24px rgb(18 27 62 / 18%);
+    /* 铺满整窗 → 透明区域也能接住点击，不会漏到桌面 */
+    pointer-events: auto;
+    overflow: hidden;
+    animation: menu-pop 160ms ease-out;
+  }
+
+  @keyframes menu-pop {
+    0%   { opacity: 0; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .menuItem {
+    display: block;
+    width: 100%;
+    border: 0;
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: transparent;
+    color: #23315e;
+    font: 600 12px/1 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    text-align: left;
+    cursor: pointer;
+    /* 一项 31.6px 高（原版 9 项 284px 反推），9 项 + 12px padding ≈ 300 */
+    height: 31.6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .menuItem:hover,
+  .menuItem:focus-visible {
+    background: rgb(77 107 254 / 10%);
+  }
+
+  .menuItem:focus-visible {
+    outline: 2px solid rgb(77 107 254 / 40%);
+    outline-offset: -1px;
+  }
+
+  .sep {
+    height: 1px;
+    margin: 5px 6px;
+    background: rgba(35, 49, 94, 0.14);
+  }
+</style>
+</head>
+<body>
+  <div class="menu" role="menu" aria-label="鲸鲸菜单"></div>
+  <script type="module" src="./menu.js"></script>
+</body>
+</html>

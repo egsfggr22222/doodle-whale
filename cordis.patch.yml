@@ -1,0 +1,12 @@
+# DSH 鲸鱼 Electron 版 —— bundle patch
+#
+# 一个 insert 挂上整个 Host 半边：Electron 主进程（透明窗 + 3D 鲸鱼）、
+# 托盘、画板接口、唤起 agent 的投递。
+#
+# `name` 必须等于 package.json 的 name（DSH 用它校验图标/技能在包内）。
+# `id` 是这一条插件行的标识，可以和包名不同 —— 详情页组件区会同时显示
+# 包名和插件 id，写成一样就重复两行，所以这里用不同的 id。
+- insert:
+    - id: doodle-whale-host
+      name: 'doodle-whale'
+      config: {}
