@@ -1,0 +1,51 @@
+{
+  "name": "doodle-whale",
+  "displayName": "涂鸦肥鱼",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "dsh绘制交互和操控转移插件，悬浮窗基于rongzi5/dsh-whale-pet桌宠",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "bridge.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "main.cjs",
+    "preload.cjs",
+    "preload-menu.cjs",
+    "renderer/",
+    "tools/",
+    "modules/",
+    "tray.py",
+    "whale.ico",
+    "runtime/"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  },
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "whale",
+    "electron",
+    "desktop-pet"
+  ]
+}
